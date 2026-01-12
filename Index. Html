@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>JobLink Malawi</title>
+  <style>
+    /* Reset and base */
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #fffbea;
+      margin: 0;
+      padding: 20px;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    h1 {
+      color: #004aad;
+      font-size: 1.8rem;
+      margin: 0;
+    }
+    button#langToggle {
+      background-color: #004aad;
+      color: white;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 1rem;
+    }
+    input[type="text"], select, textarea {
+      width: 100%;
+      padding: 10px;
+      border-radius: 6px;
+      border: 2px solid #f5b800;
+      font-size: 1rem;
+      margin-bottom: 15px;
+      resize: vertical;
+    }
+    textarea {
+      min-height: 80px;
+    }
+    .job-card {
+      background-color: white;
+      padding: 15px;
+      border-radius: 8px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      margin-bottom: 15px;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+    .job-card:hover {
+      background-color: #f5f0d9;
+    }
+    .no-jobs {
+      text-align: center;
+      color: #888;
+      font-style: italic;
+    }
+    button#backBtn, button#toPostFormBtn, button#submitJobBtn, button#cancelPostBtn {
+      background-color: #f5b800;
+      color: #004aad;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 6px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-bottom: 20px;
+      font-size: 1rem;
+      margin-right: 10px;
+    }
+    button#toPostFormBtn {
+      margin-bottom: 30px;
+    }
+    .job-details h2 {
+      color: #f5b800;
+      margin-top: 0;
+    }
+    .job-details p {
+      margin: 8px 0;
+      line-height: 1.4;
+    }
+    form label {
+      font-weight: bold;
+      display: block;
+      margin-bottom: 5px;
+    }
+    form .success-message {
+      color: green;
+      font-weight: bold;
+      margin-bottom: 15px;
+    }
+    form .error-message {
+      color: red;
+      font-weight: bold;
+      margin-bottom: 15px;
+    }
+    #shareButtons {
+      margin-top: 10px;
+    }
+    #shareButtons button {
+      padding: 10px 16px;
+      border-radius: 6px;
+      font-weight: bold;
+      cursor: pointer;
+      border: none;
+      margin-right: 10px;
+      color: white;
+    }
+    #shareWhatsApp {
+      background-color: #25d366;
+    }
+    #shareSMS {
+      background-color: #0084ff;
+    }
+    @media (max-width: 480px) {
+      body {
+        padding: 10px;
+      }
+      h1 {
+        font-size: 1.5rem;
+      }
+      button#langToggle, button#backBtn, button#toPostFormBtn, button#submitJobBtn, button#cancelPostBtn {
+        padding: 8px 14px;
+        font-size: 0.9rem;
+      }
+      #shareButtons button {
+        padding: 8px 14px;
+        font-size: 0.9rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1 id="siteTitle">JobLink Malawi</h1>
+    <button id="langToggle">Chichewa</button>
+  </header>
+  <main id="mainContent">
+    <!-- Button to open job post form -->
+    <button id="toPostFormBtn">Post a Job</button>
+    <input
+      type="text"
+      id="searchInput"
+      placeholder="Search jobs..."
+      aria-label="Search jobs"
+    />
+    <div id="jobsContainer"></div>
+  </main>
+  <script>
+    let jobs = [
+      {
+        id: 1,
+        title_en: 'Sales Assistant',
+        title_cw: 'Wothandizira Yogulitsa',
+        location: 'Lilongwe',
+        type: 'Full-time',
+        description_en: 'Assist customers in sales and stock management.',
+        description_cw: 'Thandizani makasitomala pakugulitsa ndi kusamalira katundu.',
+      },
+      {
+        id: 2,
+        title_en: 'Driver',
+        title_cw: 'Woyendetsa Magalimoto',
+        location: 'Blantyre',
+        type: 'Part-time',
+        description_en: 'Transport goods and people safely.',
+        description_cw: 'Perekani katundu ndi anthu mwachitetezo.',
+      },
+    ];
+    let language = 'en'; // 'en' or 'cw'
+    const siteTitle = document.getElementById('siteTitle');
+    const langToggle = document.getElementById('langToggle');
+    const mainContent = document.getElementById('mainContent');
+    function renderJobs(filter = '') {
+      mainContent.innerHTML = `
+        <button id="toPostFormBtn">${language === 'en' ? 'Post a Job' : 'Perekani Ntchito'}</button>
+        <input
+          type="text"
+          id="searchInput"
+          placeholder="${language === 'en' ? 'Search jobs...' : 'Fufuzani ntchito...'}"
+          aria-label="Search jobs"
+          value="${filter}"
+        />
+        <div id="jobsContainer"></div>
+      `;
+      const newSearchInput = document.getElementById('searchInput');
+      const newJobsContainer = document.getElementById('jobsContainer');
+      const newPostFormBtn = document.getElementById('toPostFormBtn');
+      newSearchInput.addEventListener('input', () => {
+        renderJobs(newSearchInput.value);
+      });
+      newPostFormBtn.addEventListener('click', showJobPostForm);
+      const filteredJobs = jobs.filter(job => {
+        const title = language === 'en' ? job.title_en : job.title_cw;
+        return title.toLowerCase().includes(filter.toLowerCase());
+      });
+      if (filteredJobs.length === 0) {
+        const noJobs = document.createElement('p');
+        noJobs.className = 'no-jobs';
+        noJobs.textContent = language === 'en'
+          ? 'No jobs found. Try a different search.'
+          : 'Palibe ntchito zomwe zapezeka. Yesani kufufuza kosiyanasiyana.';
+        newJobsContainer.appendChild(noJobs);
+        return;
+      }
+      filteredJobs.forEach(job => {
+        const card = document.createElement('div');
+        card.className = 'job-card';
+        const title = document.createElement('h3');
+        title.textContent = language === 'en' ? job.title_en : job.title_cw;
+        const location = document.createElement('p');
+        location.innerHTML = `<strong>${language === 'en' ? 'Location:' : 'Malo:'}</strong> ${job.location}`;
+        const type = document.createElement('p');
+        type.innerHTML = `<strong>${language === 'en' ? 'Type:' : 'Mtundu:'}</strong> ${job.type}`;
+        card.appendChild(title);
+        card.appendChild(location);
+        card.appendChild(type);
+        card.addEventListener('click', () => {
+          showJobDetails(job.id);
+        });
+        newJobsContainer.appendChild(card);
+      });
+    }
+    function showJobDetails(jobId) {
+      const job = jobs.find(j => j.id === jobId);
+      if (!job) return;
+      mainContent.innerHTML = `
+        <button id="backBtn">${language === 'en' ? 'Back to Jobs' : 'Bwererani ku Ntchito'}</button>
+        <div class="job-details">
+          <h2>${language === 'en' ? job.title_en : job.title_cw}</h2>
+          <p><strong>${language === 'en' ? 'Location:' : 'Malo:'}</strong> ${job.location}</p>
+          <p><strong>${language === 'en' ? 'Type:' : 'Mtundu:'}</strong> ${job.type}</p>
+          <p>${language === 'en' ? job.description_en : job.description_cw}</p>
+        </div>
+      `;
+      const backBtn = document.getElementById('backBtn');
+      backBtn.addEventListener('click', () => {
+        renderJobs('');
+      });
+    }
+    function showJobPostForm() {
+      mainContent.innerHTML = `
+        <button id="backBtn">${language === 'en' ? 'Back to Jobs' : 'Bwererani ku Ntchito'}</button>
+        <h2>${language === 'en' ? 'Post a New Job' : 'Perekani Ntchito'}</h2>
+        <form id="jobPostForm">
+          <label for="titleEn">${language === 'en' ? 'Job Title (English)' : 'Mutu wa Ntchito (Chingerezi)'}</label>
+          <input type="text" id="titleEn" name="titleEn" required />
+          <label for="titleCw">${language === 'en' ? 'Job Title (Chichewa)' : 'Mutu wa Ntchito (Chichewa)'}</label>
+          <input type="text" id="titleCw" name="titleCw" required />
+          <label for="location">${language === 'en' ? 'Location' : 'Malo'}</label>
+          <input type="text" id="location" name="location" required />
+          <label for="type">${language === 'en' ? 'Job Type' : 'Mtundu wa Ntchito'}</label>
+          <select id="type" name="type" required>
+            <option value="Full-time">${language === 'en' ? 'Full-time' : 'Nthawi Yathunthu'}</option>
+            <option value="Part-time">${language === 'en' ? 'Part-time' : 'Nthawi Zochepa'}</option>
+            <option value="Temporary">${language === 'en' ? 'Temporary' : 'Nthawi Yochepa'}</option>
+          </select>
+          <label for="descriptionEn">${language === 'en' ? 'Description (English)' : 'Kufotokozera (Chingerezi)'}
+</label>
+          <textarea id="descriptionEn" name="descriptionEn" required></textarea>
+          <label for="descriptionCw">${language === 'en' ? 'Description (Chichewa)' : 'Kufotokozera (Chichewa)'}
+</label>
+          <textarea id="descriptionCw" name="descriptionCw" required></textarea>
+          <div>
+            <button type="submit" id="submitJobBtn">${language === 'en' ? 'Submit Job' : 'Tumizani Ntchito'}
+</button>
+            <button type="button" id="cancelPostBtn">${language === 'en' ? 'Cancel' : 'Sokani'}</button>
+          </div>
+          <p id="formMessage"></p>
+          <div id="shareButtons" style="display:none;">
+            <button id="shareWhatsApp">Share on WhatsApp</button>
+            <button id="shareSMS">Share via SMS</button>
+          </div>
+        </form>
+      `;
+      const backBtn = document.getElementById('backBtn');
+      backBtn.addEventListener('click', () => {
+        renderJobs('');
+      });
+      const jobPostForm = document.getElementById('jobPostForm');
+      const formMessage = document.getElementById('formMessage');
+      const cancelPostBtn = document.getElementById('cancelPostBtn');
+      const shareButtons = document.getElementById('shareButtons');
+      const shareWhatsAppBtn = document.getElementById('shareWhatsApp');
+      const shareSMSBtn = document.getElementById('shareSMS');
+      cancelPostBtn.addEventListener('click', () => {
+        renderJobs('');
+      });
+      jobPostForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        formMessage.textContent = '';
+        formMessage.className = '';
+        shareButtons.style.display = 'none';
+        const newJob = {
+          id: Date.now(),
+          title_en: jobPostForm.titleEn.value.trim(),
+          title_cw: jobPostForm.titleCw.value.trim(),
+          location: jobPostForm.location.value.trim(),
+          type: jobPostForm.type.value,
+          description_en: jobPostForm.descriptionEn.value.trim(),
+          description_cw: jobPostForm.descriptionCw.value.trim(),
+        };
+        if (
+          !newJob.title_en ||
+          !newJob.title_cw ||
+          !newJob.location ||
+          !newJob.type ||
+          !newJob.description_en ||
+          !newJob.description_cw
+        ) {
+          formMessage.textContent = language === 'en'
+            ? 'Please fill in all fields.'
+            : 'Chonde lembani mindandanda yonse.';
+          formMessage.className = 'error-message';
+          return;
+        }
+        jobs.unshift(newJob); // Add new job to top of the list
+        formMessage.textContent = language === 'en'
+          ? 'Job posted successfully! Share it now:'
+          : 'Ntchito yafotokozedwa bwino! Gawani tsopano:';
+        formMessage.className = 'success-message';
+        shareButtons.style.display = 'block';
+        // Prepare share message text
+        const jobTitle = language === 'en' ? newJob.title_en : newJob.title_cw;
+        const jobLocation = newJob.location;
+        const jobType = language === 'en'
+          ? newJob.type
+          : (newJob.type === 'Full-time'
+            ? 'Nthawi Yathunthu'
+            : (newJob.type === 'Part-time'
+              ? 'Nthawi Zochepa'
+              : newJob.type));
+        const jobDesc = language === 'en' ? newJob.description_en : newJob.description_cw;
+        const shareText = encodeURIComponent(
+          `${jobTitle}\n${language === 'en' ? 'Location' : 'Malo'}: ${jobLocation}\n${language === 'en' ? 'Type' :
+'Mtundu'}: ${jobType}\n\n${jobDesc}\n\n${language === 'en' ? 'Check more jobs on JobLink Malawi!' :
+'Yang’anani ntchito zambiri pa JobLink Malawi!'}`
+        );
+        shareWhatsAppBtn.onclick = () => {
+          const whatsappUrl = `https://wa.me/?text=${shareText}`;
+          window.open(whatsappUrl, '_blank');
+        };
+        shareSMSBtn.onclick = () => {
+          // Decode %0A for line breaks in SMS body
+          const smsBody = shareText.replace(/%0A/g, '\n');
+          window.location.href = `sms:?&body=${smsBody}`;
+        };
+        jobPostForm.reset();
+      });
+    }
+    function toggleLanguage() {
+      language = language === 'en' ? 'cw' : 'en';
+      siteTitle.textContent = language === 'en' ? 'JobLink Malawi' : 'JobLink Malawi (Chichewa)';
+      langToggle.textContent = language === 'en' ? 'Chichewa' : 'English';
+      // Check current view and re-render accordingly
+      if (document.querySelector('.job-details')) {
+        const titleText = document.querySelector('.job-details h2').textContent;
+        const job = jobs.find(j =>
+          language === 'en' ? j.title_en === titleText : j.title_cw === titleText
+        );
+        if (job) {
+          showJobDetails(job.id);
+          return;
+        }
+      } else if (document.getElementById('jobPostForm')) {
+        showJobPostForm();
+      } else {
+        const currentSearch = document.getElementById('searchInput')?.value || '';
+        renderJobs(currentSearch);
+      }
+    }
+    langToggle.addEventListener('click', toggleLanguage);
+    // Initial render
+    renderJobs();
+  </script>
+</body>
+</html>
